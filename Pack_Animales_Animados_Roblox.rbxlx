@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<roblox version="4">
+<Item class="Workspace" referent="RBX3"><Properties></Properties></Item><Item class="ServerScriptService" referent="RBX2"><Properties></Properties><Item class="Script" referent="RBX1"><Properties><string name="Name">CrearPackAnimales</string><string name="Source">-- PACK DE ANIMALES ANIMADOS R15/ROBLOX STUDIO
+-- Este Script crea cinco modelos originales con animacion procedural.
+local RunService = game:GetService(&quot;RunService&quot;)
+local old = workspace:FindFirstChild(&quot;PackAnimales&quot;)
+if old then old:Destroy() end
+local pack = Instance.new(&quot;Folder&quot;, workspace)
+pack.Name = &quot;PackAnimales&quot;
+
+local defs = {
+ {name=&quot;Perro&quot;, color=Color3.fromRGB(165,105,55), scale=1},
+ {name=&quot;Gato&quot;, color=Color3.fromRGB(115,120,130), scale=.85},
+ {name=&quot;Conejo&quot;, color=Color3.fromRGB(235,225,215), scale=.8},
+ {name=&quot;Zorro&quot;, color=Color3.fromRGB(220,105,40), scale=.95},
+ {name=&quot;Oso&quot;, color=Color3.fromRGB(105,70,50), scale=1.25},
+}
+local actors = {}
+
+local function makePart(parent,name,shape,size,cf,color)
+ local p=Instance.new(&quot;Part&quot;)
+ p.Name=name; p.Shape=shape; p.Size=size; p.CFrame=cf
+ p.Color=color; p.Material=Enum.Material.SmoothPlastic
+ p.Anchored=false; p.CanCollide=false; p.Massless=true
+ p.TopSurface=Enum.SurfaceType.Smooth; p.BottomSurface=Enum.SurfaceType.Smooth
+ p.Parent=parent
+ return p
+end
+local function motor(parent,name,p0,p1,c0)
+ local m=Instance.new(&quot;Motor6D&quot;)
+ m.Name=name; m.Part0=p0; m.Part1=p1; m.C0=c0; m.Parent=p0
+ return m
+end
+
+for index,d in ipairs(defs) do
+ local s=d.scale
+ local model=Instance.new(&quot;Model&quot;); model.Name=d.name; model.Parent=pack
+ local start=CFrame.new((index-3)*8,3,0)
+ local root=makePart(model,&quot;HumanoidRootPart&quot;,Enum.PartType.Block,Vector3.new(1,1,1)*s,start,d.color)
+ root.Transparency=1; model.PrimaryPart=root
+ local body=makePart(model,&quot;Cuerpo&quot;,Enum.PartType.Ball,Vector3.new(2.5,1.4,1.4)*s,start,d.color)
+ motor(model,&quot;BodyMotor&quot;,root,body,CFrame.new(0,.1*s,0))
+ local head=makePart(model,&quot;Cabeza&quot;,Enum.PartType.Ball,Vector3.new(1.1,1,1)*s,start*CFrame.new(0,.5*s,-1.2*s),d.color)
+ local neck=motor(model,&quot;NeckMotor&quot;,body,head,CFrame.new(0,.25*s,-1*s))
+ local muzzle=makePart(model,&quot;Hocico&quot;,Enum.PartType.Ball,Vector3.new(.5,.35,.5)*s,head.CFrame*CFrame.new(0,-.15*s,-.48*s),Color3.fromRGB(235,205,175))
+ motor(model,&quot;MuzzleMotor&quot;,head,muzzle,CFrame.new(0,-.15*s,-.48*s))
+ for side=-1,1,2 do
+  local eye=makePart(model,&quot;Ojo&quot;,Enum.PartType.Ball,Vector3.new(.12,.14,.08)*s,head.CFrame*CFrame.new(side*.24*s,.12*s,-.45*s),Color3.fromRGB(20,20,20))
+  motor(model,&quot;EyeMotor&quot;,head,eye,CFrame.new(side*.24*s,.12*s,-.45*s))
+  local ear=makePart(model,&quot;Oreja&quot;,Enum.PartType.Ball,Vector3.new(.3,.5,.25)*s,head.CFrame*CFrame.new(side*.38*s,.48*s,0),d.color)
+  motor(model,&quot;EarMotor&quot;,head,ear,CFrame.new(side*.38*s,.48*s,0))
+ end
+ if d.name==&quot;Conejo&quot; then
+  for side=-1,1,2 do
+   local ear=makePart(model,&quot;OrejaLarga&quot;,Enum.PartType.Ball,Vector3.new(.2,.9,.18)*s,head.CFrame*CFrame.new(side*.23*s,.85*s,0),Color3.fromRGB(245,160,180))
+   motor(model,&quot;LongEarMotor&quot;,head,ear,CFrame.new(side*.23*s,.85*s,0))
+  end
+ end
+ local legs={}
+ local legData={{-.7,-.3,-.4},{.7,-.3,-.4},{-.7,-.3,.7},{.7,-.3,.7}}
+ for i,v in ipairs(legData) do
+  local leg=makePart(model,&quot;Pata&quot;..i,Enum.PartType.Ball,Vector3.new(.45,.85,.45)*s,start*CFrame.new(v[1]*s,v[2]*s,v[3]*s),d.color)
+  table.insert(legs,motor(model,&quot;LegMotor&quot;..i,body,leg,CFrame.new(v[1]*s,v[2]*s,v[3]*s)))
+ end
+ local tail=makePart(model,&quot;Cola&quot;,Enum.PartType.Ball,Vector3.new(.3,.8,.3)*s,body.CFrame*CFrame.new(0,.3*s,.9*s),d.color)
+ local tailMotor=motor(model,&quot;TailMotor&quot;,body,tail,CFrame.new(0,.3*s,.9*s))
+ local tag=Instance.new(&quot;BillboardGui&quot;); tag.Name=&quot;NombreAnimal&quot;; tag.Size=UDim2.fromOffset(130,28)
+ tag.StudsOffset=Vector3.new(0,2*s,0); tag.AlwaysOnTop=true; tag.Parent=root
+ local label=Instance.new(&quot;TextLabel&quot;); label.Size=UDim2.fromScale(1,1); label.BackgroundTransparency=1
+ label.Text=d.name; label.TextColor3=Color3.new(1,1,1); label.TextStrokeTransparency=.2
+ label.Font=Enum.Font.GothamBold; label.TextScaled=true; label.Parent=tag
+ table.insert(actors,{model=model,root=root,start=start,neck=neck,legs=legs,tail=tailMotor,scale=s})
+end
+
+local t=0
+RunService.Heartbeat:Connect(function(dt)
+ t+=dt
+ for _,a in ipairs(actors) do
+  if a.model.Parent then
+   a.root.CFrame=a.start*CFrame.new(0,math.abs(math.sin(t*5))*.045*a.scale,0)
+   a.neck.Transform=CFrame.Angles(math.sin(t*2)*.05,0,0)
+   for i,m in ipairs(a.legs) do
+    local phase=(i==1 or i==4) and 0 or math.pi
+    m.Transform=CFrame.Angles(math.sin(t*5+phase)*.3,0,0)
+   end
+   a.tail.Transform=CFrame.Angles(math.sin(t*4)*.25,0,0)
+  end
+ end
+end)
+print(&quot;PackAnimales listo: Perro, Gato, Conejo, Zorro y Oso.&quot;)
+</string></Properties></Item></Item></roblox>
